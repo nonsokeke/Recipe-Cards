@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recipe Cards</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --text: #1f2421;
+      --muted: #5c665f;
+      --accent: #c85a32;
+      --accent-hover: #a94724;
+      --border: #e5dfd5;
+      --tag-bg: #f3ece2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.75rem;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .search-input {
+      flex: 1 1 260px;
+      padding: 0.65rem 0.9rem;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .search-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .btn {
+      padding: 0.65rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--tag-bg);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #ffffff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .fav-btn {
+      background: transparent;
+      border: none;
+      font-size: 1.25rem;
+      cursor: pointer;
+      padding: 0.1rem 0.25rem;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .meta {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .tag {
+      background: var(--tag-bg);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .detail-view {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .detail-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    ul, ol {
+      margin: 0.5rem 0 0;
+      padding-left: 1.25rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Recipe Cards</h1>
+      <p class="subtitle">Browse recipes, search by name, and open any card for full ingredients and steps.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="listView">
+      <div class="toolbar">
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="Search recipes by name (e.g., pasta, pancakes)..."
+          aria-label="Search recipes by name"
+        />
+        <button id="favFilterBtn" class="btn" type="button">Favorites Only (0)</button>
+        <button id="clearBtn" class="btn" type="button">Reset</button>
+      </div>
+      <div id="recipeGrid" class="grid"></div>
+    </div>
+
+    <section id="detailView" class="detail-view" hidden aria-live="polite"></section>
+  </main>
+
+  <script>
+    const RECIPES = [
+      {
+        id: "garlic-butter-pasta",
+        title: "Garlic Butter Pasta",
+        time: "20 min",
+        servings: "2 servings",
+        ingredients: [
+          "8 oz spaghetti or linguine",
+          "2 tbsp unsalted butter",
+          "1 tbsp olive oil",
+          "3 cloves garlic, minced",
+          "1/3 cup grated Parmesan cheese",
+          "1/4 tsp salt and black pepper to taste",
+          "Chopped fresh parsley (optional)"
+        ],
+        steps: [
+          "Boil pasta in salted water until al dente, reserving 1/2 cup of pasta water before draining.",
+          "Warm olive oil and butter in a skillet over medium heat.",
+          "Add minced garlic and cook for 30–45 seconds until fragrant without browning.",
+          "Toss drained pasta and a splash of pasta water into the skillet.",
+          "Remove from heat, stir in Parmesan, salt, and pepper, and serve warm."
+        ]
+      },
+      {
+        id: "fluffy-oat-pancakes",
+        title: "Fluffy Banana Oat Pancakes",
+        time: "15 min",
+        servings: "2 servings",
+        ingredients: [
+          "1 ripe banana, mashed",
+          "1 cup rolled oats",
+          "1 large egg",
+          "1/3 cup milk of choice",
+          "1 tsp baking powder",
+          "1/2 tsp cinnamon",
+          "1 tsp oil or butter for the pan"
+        ],
+        steps: [
+          "Blend or whisk the mashed banana, egg, milk, rolled oats, baking powder, and cinnamon into a smooth batter.",
+          "Let the batter rest for 3 minutes so the oats thicken slightly.",
+          "Heat a nonstick skillet over medium heat and lightly grease it.",
+          "Spoon small rounds of batter onto the skillet and cook 2–3 minutes until bubbles form on top.",
+          "Flip and cook 1–2 more minutes until golden brown."
+        ]
+      },
+      {
+        id: "sheet-pan-chicken-veggies",
+        title: "Sheet-Pan Lemon Chicken & Broccoli",
+        time: "35 min",
+        servings: "3 servings",
+        ingredients: [
+          "1 lb boneless chicken breast or thighs, cut into bite-sized pieces",
+          "3 cups broccoli florets",
+          "2 tbsp olive oil",
+          "1 tbsp lemon juice + 1 tsp lemon zest",
+          "1/2 tsp garlic powder",
+          "1/2 tsp dried oregano",
+          "1/2 tsp salt and 1/4 tsp black pepper"
+        ],
+        steps: [
+          "Preheat the oven to 400°F (200°C) and line a baking sheet.",
+          "In a bowl, toss chicken and broccoli with olive oil, lemon juice, zest, garlic powder, oregano, salt, and pepper.",
+          "Spread everything in a single layer on the baking sheet.",
+          "Bake for 20–25 minutes, stirring halfway, until chicken is cooked through and broccoli is tender-crisp."
+        ]
+      },
+      {
+        id: "black-bean-quesadillas",
+        title: "Crispy Black Bean & Cheese Quesadillas",
+        time: "15 min",
+        servings: "2 servings",
+        ingredients: [
+          "4 flour tortillas (8-inch)",
+          "1 cup canned black beans, rinsed and drained",
+          "1 cup shredded cheddar or Monterey Jack cheese",
+          "1/4 cup corn kernels (optional)",
+          "1 tsp olive oil or butter"
+        ],
+        steps: [
+          "Lightly mash half of the black beans so the filling holds together.",
+          "On half of each tortilla, layer cheese, black beans, and corn, then fold closed.",
+          "Heat oil or butter in a skillet over medium heat.",
+          "Cook each quesadilla 2–3 minutes per side until golden and the cheese is melted.",
+          "Slice into wedges and serve."
+        ]
+      },
+      {
+        id: "tomato-cucumber-salad",
+        title: "Mediterranean Tomato & Cucumber Salad",
+        time: "10 min",
+        servings: "3 servings",
+        ingredients: [
+          "2 medium tomatoes, diced",
+          "1 English cucumber, diced",
+          "1/4 red onion, finely chopped",
+          "1/3 cup crumbled feta cheese (optional)",
+          "1.5 tbsp extra-virgin olive oil",
+          "1 tbsp red wine vinegar or lemon juice",
+          "Salt, pepper, and dried oregano to taste"
+        ],
+        steps: [
+          "Combine diced tomatoes, cucumber, and red onion in a medium bowl.",
+          "Whisk olive oil, vinegar or lemon juice, salt, pepper, and oregano in a small cup.",
+          "Pour dressing over the vegetables and toss gently.",
+          "Top with feta cheese if using and serve chilled or at room temperature."
+        ]
+      },
+      {
+        id: "one-pot-egg-fried-rice",
+        title: "Quick Veggie & Egg Fried Rice",
+        time: "15 min",
+        servings: "2 servings",
+        ingredients: [
+          "2 cups cooked, chilled rice",
+          "2 eggs, beaten",
+          "1 cup frozen peas and carrots",
+          "2 green onions, sliced",
+          "1.5 tbsp soy sauce",
+          "1 tbsp neutral cooking oil"
+        ],
+        steps: [
+          "Heat cooking oil in a large skillet or wok over medium-high heat.",
+          "Add peas and carrots and stir-fry for 2 minutes until warmed through.",
+          "Push veggies to one side, pour in beaten eggs, and scramble until just set.",
+          "Add chilled rice and soy sauce, tossing everything together for 2–3 minutes until hot.",
+          "Top with sliced green onions and serve."
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "recipe_cards_favorites_v1";
+    let favorites = loadFavorites();
+    let onlyFavorites = false;
+    let selectedRecipeId = null;
+
+    const listView = document.getElementById("listView");
+    const detailView = document.getElementById("detailView");
+    const recipeGrid = document.getElementById("recipeGrid");
+    const searchInput = document.getElementById("searchInput");
+    const favFilterBtn = document.getElementById("favFilterBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+      } catch {
+        // Ignore storage quota/privacy errors
+      }
+    }
+
+    function toggleFavorite(id, event) {
+      if (event) event.stopPropagation();
+      if (favorites.includes(id)) {
+        favorites = favorites.filter((item) => item !== id);
+      } else {
+        favorites.push(id);
+      }
+      saveFavorites();
+      render();
+    }
+
+    function openRecipe(id) {
+      selectedRecipeId = id;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function closeRecipe() {
+      selectedRecipeId = null;
+      render();
+    }
+
+    function getFilteredRecipes() {
+      const query = searchInput.value.trim().toLowerCase();
+      return RECIPES.filter((recipe) => {
+        const matchesName = recipe.title.toLowerCase().includes(query);
+        const matchesFav = !onlyFavorites || favorites.includes(recipe.id);
+        return matchesName && matchesFav;
+      });
+    }
+
+    function renderListView() {
+      listView.hidden = false;
+      detailView.hidden = true;
+
+      favFilterBtn.textContent = `Favorites Only (${favorites.length})`;
+      favFilterBtn.classList.toggle("active", onlyFavorites);
+
+      const filtered = getFilteredRecipes();
+      recipeGrid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        recipeGrid.innerHTML = `
+          <div class="empty" style="grid-column: 1 / -1;">
+            <p><strong>No matching recipes found.</strong></p>
+            <p>Try a different recipe name or click Reset.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((recipe) => {
+        const isFav = favorites.includes(recipe.id);
+        const card = document.createElement("article");
+        card.className = "card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", `Open ${recipe.title}`);
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <h2 class="card-title">${recipe.title}</h2>
+              <button
+                type="button"
+                class="fav-btn"
+                title="${isFav ? "Remove from favorites" : "Add to favorites"}"
+                aria-label="${isFav ? "Remove from favorites" : "Add to favorites"}"
+              >${isFav ? "★" : "☆"}</button>
+            </div>
+            <p class="subtitle">${recipe.ingredients.length} ingredients · ${recipe.steps.length} steps</p>
+          </div>
+          <div class="meta">
+            <span class="tag">${recipe.time}</span>
+            <span class="tag">${recipe.servings}</span>
+          </div>
+        `;
+
+        card.addEventListener("click", () => openRecipe(recipe.id));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openRecipe(recipe.id);
+          }
+        });
+
+        const favBtn = card.querySelector(".fav-btn");
+        favBtn.addEventListener("click", (e) => toggleFavorite(recipe.id, e));
+
+        recipeGrid.appendChild(card);
+      });
+    }
+
+    function renderDetailView() {
+      const recipe = RECIPES.find((r) => r.id === selectedRecipeId);
+      if (!recipe) {
+        selectedRecipeId = null;
+        renderListView();
+        return;
+      }
+
+      listView.hidden = true;
+      detailView.hidden = false;
+
+      const isFav = favorites.includes(recipe.id);
+      detailView.innerHTML = `
+        <div class="detail-header">
+          <div>
+            <button id="backBtn" class="btn" type="button">← Back to All Recipes</button>
+          </div>
+          <button id="detailFavBtn" class="btn ${isFav ? "btn-primary" : ""}" type="button">
+            ${isFav ? "★ Favorited" : "☆ Favorite"}
+          </button>
+        </div>
+
+        <h2>${recipe.title}</h2>
+        <div class="meta">
+          <span class="tag">Prep & Cook: ${recipe.time}</span>
+          <span class="tag">${recipe.servings}</span>
+        </div>
+
+        <div class="detail-columns">
+          <div>
+            <h3>Ingredients</h3>
+            <ul>
+              ${recipe.ingredients.map((item) => `<li>${item}</li>`).join("")}
+            </ul>
+          </div>
+          <div>
+            <h3>Steps</h3>
+            <ol>
+              ${recipe.steps.map((step) => `<li>${step}</li>`).join("")}
+            </ol>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("backBtn").addEventListener("click", closeRecipe);
+      document.getElementById("detailFavBtn").addEventListener("click", () => toggleFavorite(recipe.id));
+    }
+
+    function render() {
+      if (selectedRecipeId) {
+        renderDetailView();
+      } else {
+        renderListView();
+      }
+    }
+
+    searchInput.addEventListener("input", render);
+    favFilterBtn.addEventListener("click", () => {
+      onlyFavorites = !onlyFavorites;
+      render();
+    });
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      onlyFavorites = false;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
